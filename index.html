@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chaitanya Yatra — Chapter 1: Jagannath Puri</title>
+  <style>
+    :root {
+      --bg-parchment: #fbf5e6;
+      --card-bg: #fffdf7;
+      --ink-dark: #2c1e16;
+      --ink-muted: #6b5344;
+      --saffron: #c05621;
+      --crimson: #8b1e1e;
+      --gold: #c6922c;
+      --border-tan: #dec9a4;
+      --ocean: #a8d0db;
+      --sage: #3b6e4c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Georgia", "Times New Roman", serif;
+      background: radial-gradient(circle at top, #fffaf0, #eadbc0);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 18px 20px;
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(44, 30, 22, 0.08);
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      color: var(--crimson);
+      letter-spacing: 0.5px;
+    }
+
+    header p.subtitle {
+      color: var(--ink-muted);
+      font-style: italic;
+      font-size: 0.98rem;
+      margin-top: 4px;
+    }
+
+    .sound-btn {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-tan);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--ink-dark);
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .stat-pill {
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-tan);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: bold;
+    }
+
+    /* Main Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 2px solid var(--border-tan);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(44, 30, 22, 0.06);
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      color: var(--saffron);
+      border-bottom: 1px solid var(--border-tan);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Map Styling */
+    .map-wrapper {
+      background: #f5e9ce;
+      border: 2px solid #cbb184;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg#puri-map {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .map-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .map-node.locked {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .map-node:not(.locked):hover circle.node-bg {
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px rgba(192, 86, 33, 0.6));
+    }
+
+    .pulse {
+      animation: pulseRing 1.8s infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseRing {
+      0% { r: 15; opacity: 0.85; }
+      100% { r: 28; opacity: 0; }
+    }
+
+    #pilgrim-marker {
+      transition: transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
+      pointer-events: none;
+    }
+
+    /* Story & Choices */
+    .story-badge {
+      display: inline-block;
+      background: #f7e6c4;
+      color: var(--crimson);
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .story-text {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: #2f221b;
+    }
+
+    .verse-box {
+      background: #fdf6e7;
+      border-left: 4px solid var(--gold);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: #533b2d;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: #fff8eb;
+      border: 1.5px solid #d9b882;
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink-dark);
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn:hover {
+      background: #fae9c8;
+      border-color: var(--saffron);
+      transform: translateX(3px);
+    }
+
+    .choice-tag {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--saffron);
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    .outcome-box {
+      background: #f3f8f2;
+      border: 1.5px solid #9cc29d;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 10px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .treasure-unlocked {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #fff4d4;
+      border: 1px dashed var(--gold);
+      border-radius: 6px;
+      font-weight: bold;
+      color: #7a4b00;
+      font-size: 0.92rem;
+    }
+
+    .next-btn {
+      margin-top: 14px;
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .next-btn:hover {
+      background: #a82828;
+    }
+
+    /* Treasure Journal */
+    .treasure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .treasure-card {
+      background: #fffaf0;
+      border: 1px solid var(--border-tan);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.86rem;
+    }
+
+    .treasure-card strong {
+      color: var(--crimson);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .empty-msg {
+      color: var(--ink-muted);
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔔 Bell: ON</button>
+    <h1>Sri Chaitanya Charitamrita: Pilgrim’s Path</h1>
+    <p class="subtitle">Chapter 1 — The Sacred Pastimes of Jagannath Puri (Nilachala)</p>
+    <div class="stats-bar">
+      <div class="stat-pill">🛡️ Valor: <span id="stat-valor">0</span></div>
+      <div class="stat-pill">🪷 Humility: <span id="stat-humility">0</span></div>
+      <div class="stat-pill">📜 Wisdom: <span id="stat-wisdom">0</span></div>
+      <div class="stat-pill">✨ Treasures: <span id="stat-treasures">0</span>/5</div>
+    </div>
+  </header>
+
+  <div class="game-grid">
+    <!-- Left Column: Interactive Map & Treasure Journal -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">
+          <span>🗺️ Map of Sri Jagannath Puri</span>
+          <span style="font-size:0.8rem; color: var(--ink-muted);">Click glowing shrines to travel</span>
+        </div>
+        <div class="map-wrapper">
+          <svg id="puri-map" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ocean (Bay of Bengal) -->
+            <path d="M 0,310 Q 150,285 320,320 T 600,295 L 600,380 L 0,380 Z" fill="#a8d0db" opacity="0.75"/>
+            <path d="M 20,338 Q 80,328 140,340 T 260,338" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+            <path d="M 340,345 Q 410,332 480,346 T 580,340" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+            <text x="450" y="362" font-size="13" fill="#2c5e6b" font-style="italic">Mahodadhi (Bay of Bengal)</text>
+
+            <!-- Decorative Compass -->
+            <g transform="translate(540, 48)" opacity="0.55">
+              <circle cx="0" cy="0" r="20" fill="none" stroke="#8b5a2b" stroke-width="1"/>
+              <path d="M0,-24 L4,-4 L24,0 L4,4 L0,24 L-4,4 L-24,0 L-4,-4 Z" fill="#8b5a2b"/>
+              <text x="-4" y="-27" font-size="10" fill="#5c3a1b" font-weight="bold">N</text>
+            </g>
+
+            <!-- Pilgrim Paths (Dotted Trails) -->
+            <path d="M 85,95 Q 160,115 235,175" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-dasharray="6,6" opacity="0.6"/>
+            <path d="M 235,175 Q 185,225 180,265" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-dasharray="6,6" opacity="0.6"/>
+            <path d="M 180,265 Q 290,265 385,225" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-dasharray="6,6" opacity="0.6"/>
+            <path d="M 385,225 Q 460,175 495,105" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-dasharray="6,6" opacity="0.6"/>
+
+            <!-- Temple & Tree Silhouettes -->
+            <!-- Jagannath Temple Spire hint -->
+            <path d="M 225,152 L 235,128 L 245,152 Z" fill="#c05621" opacity="0.25"/>
+            <!-- Gundicha Temple hint -->
+            <path d="M 485,85 L 495,65 L 505,85 Z" fill="#c05621" opacity="0.25"/>
+
+            <!-- Map Nodes Container (Populated by JS) -->
+            <g id="map-nodes"></g>
+
+            <!-- Animated Pilgrim Marker -->
+            <g id="pilgrim-marker" transform="translate(85, 95)">
+              <circle cx="0" cy="-22" r="9" fill="#8b1e1e" stroke="#fff" stroke-width="2"/>
+              <text x="0" y="-18" text-anchor="middle" font-size="11" fill="#fff">🙏</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Treasure Journal Panel -->
+      <div class="panel" style="margin-top: 18px;">
+        <div class="panel-title">
+          <span>🏺 Sacred Treasure Journal</span>
+        </div>
+        <div id="treasure-container">
+          <p class="empty-msg">Your journal awaits sacred memories, verses, and blessings from Sri Kshetra...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Pastime & Choices -->
+    <div class="panel" id="story-panel">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================================
+  // CHAPTER 1 DATA: JAGANNATH PURI PASTIMES
+  // Easily edit or expand this array to add new shrines/chapters!
+  // ==========================================================
+  const CHAPTER_1_LOCATIONS = [
+    {
+      id: "atharanala",
+      name: "1. Atharanala Bridge",
+      shortLabel: "Atharanala",
+      x: 85,
+      y: 95,
+      ccRef: "Madhya-lila 5.137–150 & Antya 2",
+      story: "Crossing the eighteen-arched Atharanala Bridge at the entrance to Puri, you catch sight of the glowing Sudarshana Chakra atop Lord Jagannath's temple! Near the bridge, a proud skeptic begins loudly mocking a group of humble Bengali pilgrims who are chanting Hare Krishna in ecstasy.",
+      verse: "“Just by seeing the temple flag from Atharanala, Sri Chaitanya Mahaprabhu fell into ecstatic love, and Nityananda Prabhu caught Him in His arms.”",
+      choices: [
+        {
+          tag: "🛡️ Path of Fierce Protection (Vira-bhava)",
+          text: "Step forward boldly like Lord Nityananda’s servant and firmly silence the offender to protect the innocent devotees' peace.",
+          mood: "valor",
+          outcome: "With fearless conviction, you defend the sanctity of the Holy Name and shield the pilgrims. Seeing your unwavering courage, the skeptic retreats in awe, and the grateful devotees embrace you.",
+          treasure: {
+            title: "Staff of Fearless Seva",
+            desc: "Awarded for boldly protecting fellow devotees at Atharanala."
+          }
+        },
+        {
+          tag: "🪷 Path of Humble Tolerance (Dainya-bhava)",
+          text: "Bow respectfully to the pilgrims, ignore the mockery with gentle patience, and softly sing the Holy Name to soothe everyone’s hearts.",
+          mood: "humility",
+          outcome: "Remembering Mahaprabhu’s teaching to be more tolerant than a tree, your serene chanting melts the tension. Even the mocker falls silent, touched by your genuine peace.",
+          treasure: {
+            title: "Garland of Atharanala",
+            desc: "Symbol of welcoming Vaishnavas with humility and sandalwood."
+          }
+        },
+        {
+          tag: "📜 Path of Scriptural Clarity (Siddhanta)",
+          text: "Engage the skeptic calmly using logic and Vedic evidence, showing how Sankirtana is the dharma of Kali-yuga.",
+          mood: "wisdom",
+          outcome: "Your sharp, clear presentation of scripture leaves the critic speechless. He folds his hands, apologizes, and asks to learn more about Sri Chaitanya’s teachings.",
+          treasure: {
+            title: "Yuga-Dharma Scroll",
+            desc: "Philosophical clarity establishing the supremacy of Nama-sankirtana."
+          }
+        }
+      ]
+    },
+    {
+      id: "garuda_stambha",
+      name: "2. Jagannath Temple (Garuda Stambha)",
+      shortLabel: "Garuda Stambha",
+      x: 235,
+      y: 175,
+      ccRef: "Antya-lila 14.20–30 / Madhya 6",
+      story: "You enter the grand Jagannath Mandir and stand behind the sacred Garuda Stambha pillar—the exact spot where Sri Chaitanya Mahaprabhu stood, weeping in love as He gazed at Lord Jagannath. Suddenly, a temple elder tests your knowledge of Mahaprabhu’s pastime here:",
+      verse: "“An eager Orissan woman placed her foot upon Mahaprabhu’s shoulder to climb the Garuda Stambha for darshan. Govinda tried to stop her, but what did Mahaprabhu say?”",
+      choices: [
+        {
+          tag: "Quiz Answer A",
+          text: "“Do not disturb her! Let her see Lord Jagannatha to her heart’s full satisfaction.”",
+          mood: "humility",
+          isCorrectQuiz: true,
+          outcome: "Exact! Mahaprabhu praised her intense eagerness to see Lord Jagannath, declaring that He wished He possessed even a fraction of such yearning. The elder smiles and hands you Mahaprasadam.",
+          treasure: {
+            title: "Dust of Garuda Stambha",
+            desc: "Reminder of Mahaprabhu’s boundless mercy and eagerness for darshan."
+          }
+        },
+        {
+          tag: "Quiz Answer B",
+          text: "“Protect the etiquette of the sannyasi order—no one should touch a renunciate.”",
+          mood: "valor",
+          outcome: "The elder gently smiles: 'That is what Govinda thought when he tried to protect the Lord! Yet Mahaprabhu actually chastised Govinda, saying: Let her see Jagannatha to her satisfaction!' Still, he appreciates your zeal for protecting the Lord.",
+          treasure: {
+            title: "Govinda’s Seva Spirit",
+            desc: "Lesson on balancing watchful protection with Mahaprabhu’s mercy."
+          }
+        },
+        {
+          tag: "Quiz Answer C",
+          text: "“Only learned scholars should approach the Garuda Stambha first.”",
+          mood: "wisdom",
+          outcome: "The elder shakes his head kindly: 'No, dear pilgrim! Mahaprabhu sees bhakti, not scholarship. He blessed that simple woman and said: Let her see Lord Jagannatha to her satisfaction!'",
+          treasure: {
+            title: "Lesson on Pure Yearning",
+            desc: "Realization that sincere devotion surpasses worldly status."
+          }
+        }
+      ]
+    },
+    {
+      id: "sarvabhauma",
+      name: "3. Sarvabhauma Bhattacharya’s House",
+      shortLabel: "Sarvabhauma's Sabha",
+      x: 180,
+      y: 265,
+      ccRef: "Madhya-lila Chapter 6",
+      story: "Walking south from the temple, you arrive at the home of the greatest logician of India, Sarvabhauma Bhattacharya. Here, Mahaprabhu sat silently for seven days listening to Mayavada Vedanta—before dismantling it with pure bhakti and revealing His six-armed (Shad-bhuja) form!",
+      verse: "“Atmaramas ca munayo nirgrantha apy urukrame...” — Srimad Bhagavatam 1.7.10",
+      choices: [
+        {
+          tag: "📜 Philosophical Treasure Hunt",
+          text: "Recall how many distinct explanations Sri Chaitanya gave of the famous Atmarama verse to amaze Sarvabhauma.",
+          mood: "wisdom",
+          outcome: "You recall the famous pastime: Mahaprabhu first pointed out flaws in 9 traditional explanations, and then personally spoke 61 brilliant, ecstatic explanations of the Atmarama verse!",
+          treasure: {
+            title: "61 Jewels of Atmarama",
+            desc: "Insight into how even liberated souls are attracted to Krishna’s qualities."
+          }
+        },
+        {
+          tag: "🛡️ Defend Bhakti-Yoga",
+          text: "Stand up in the assembly and declare that dry dry-logic without love of Krishna is incomplete.",
+          mood: "valor",
+          outcome: "The pandits nod in respect at your bold conviction. Even Sarvabhauma himself later tore up his dry pride and wrote 100 verses glorifying Mahaprabhu’s mercy!",
+          treasure: {
+            title: "Sarvabhauma’s Shatakam",
+            desc: "Blessing of fierce dedication to pure bhakti over dry speculation."
+          }
+        },
+        {
+          tag: "🪷 Serve the Prasadam Pastime",
+          text: "Remember how Sarvabhauma offered Mahaprabhu Mahaprasadam right upon waking—teaching us to honor Prasadam above all rules.",
+          mood: "humility",
+          outcome: "Your heart warms thinking of how Sarvabhauma immediately ate Mahaprasadam with Mahaprabhu without even brushing his teeth, shedding all caste pride!",
+          treasure: {
+            title: "Puri Mahaprasadam Bowl",
+            desc: "Blessing of honoring Jagannath’s remnants with simple faith."
+          }
+        }
+      ]
+    },
+    {
+      id: "siddha_bakula",
+      name: "4. Siddha Bakula (Haridasa Thakura)",
+      shortLabel: "Siddha Bakula",
+      x: 385,
+      y: 225,
+      ccRef: "Antya-lila Chapter 3 & 11",
+      story: "Beneath the ancient Bakula tree sits the bhajan-kutir of Namacharya Srila Haridasa Thakura. Even though Haridasa humbly refused to enter the Jagannath temple out of respect for local customs, Sri Chaitanya Mahaprabhu Himself walked here every day to bring him Prasadam!",
+      verse: "“Trnad api sunicena taror api sahishnuna — One should chant the Holy Name in a humble state of mind.”",
+      choices: [
+        {
+          tag: "🪷Sit & Chant One Round Sincerely",
+          text: "Take a quiet seat beneath the shade of the Bakula tree and chant attentively in remembrance of Haridasa Thakura.",
+          mood: "humility",
+          outcome: "A cool ocean breeze rustles the Bakula leaves. You feel the deep serenity of Haridasa Thakura’s 300,000 daily Holy Names.",
+          treasure: {
+            title: "Bakula Leaf Japa Blessing",
+            desc: "Inspiration for steady, attentive daily chanting of the Holy Name."
+          }
+        },
+        {
+          tag: "🛡️ Protect the Namacharya’s Honor",
+          text: "Reflect on how Mahaprabhu personally glorified Haridasa above the greatest brahmanas, silencing all caste prejudice.",
+          mood: "valor",
+          outcome: "You feel fierce inspiration knowing Mahaprabhu held Haridasa’s departure ceremony with His own hands, declaring him the spiritual crest-jewel of the world.",
+          treasure: {
+            title: "Namacharya’s Banner",
+            desc: "Courage to honor sincere devotees regardless of birth or background."
+          }
+        },
+        {
+          tag: "📜 Study the Glories of Namabhasa",
+          text: "Ask the resident sadhu about Haridasa Thakura’s teaching on how even a shadow of the Holy Name destroys all sins.",
+          mood: "wisdom",
+          outcome: "The sadhu smiles and compares Namabhasa to the dawn before sunrise—already dispelling darkness before the full sun of pure love even rises!",
+          treasure: {
+            title: "Sunrise of Namabhasa",
+            desc: "Deep scriptural appreciation for the potency of Krishna’s Holy Name."
+          }
+        }
+      ]
+    },
+    {
+      id: "gundicha",
+      name: "5. Gundicha Temple (Ratha Yatra Finale)",
+      shortLabel: "Gundicha Mandir",
+      x: 495,
+      y: 105,
+      ccRef: "Madhya-lila Chapter 12 & 13",
+      story: "You arrive at the Gundicha Temple just before Ratha Yatra! Hundreds of devotees have gathered with brooms and earthen water pots. Sri Chaitanya Mahaprabhu is personally washing the temple floors, teaching that cleansing the temple is cleansing our own hearts to welcome Lord Jagannath!",
+      verse: "“Cleansing the Gundicha temple means cleansing the temple of the heart so Lord Krishna may sit there in pure love.”",
+      choices: [
+        {
+          tag: "🪷 Sweep and Wash with Devotion",
+          text: "Pick up a broom and water pot, joyfully scrubbing the courtyard while singing 'Jagannath Swami Nayana-pathagami'!",
+          mood: "humility",
+          outcome: "As the temple gleams like a mirror, the conch shells blow and the grand Ratha Yatra chariots roll forward! Your Puri pilgrimage reaches its ecstatic culmination.",
+          treasure: {
+            title: "Golden Broom of Gundicha",
+            desc: "Symbol of selfless, joyful service to prepare the heart for the Lord."
+          }
+        },
+        {
+          tag: "🛡️ Guard the Kirtan Procession",
+          text: "Form a protective ring around Mahaprabhu’s ecstatic dancers alongside Nityananda Prabhu as the chariots move.",
+          mood: "valor",
+          outcome: "You stand shoulder-to-shoulder with Mahaprabhu’s associates, ensuring the roaring Sankirtana party dances uninterrupted in bliss!",
+          treasure: {
+            title: "Ratha Yatra Kirtan Shield",
+            desc: "Honor of guarding the Sankirtana movement during Ratha Yatra."
+          }
+        },
+        {
+          tag: "📜 Meditate on Ratha Yatra’s Inner Meaning",
+          text: "Contemplate how pulling Jagannath’s chariot to Gundicha represents the residents of Vrindavan bringing Krishna back to Vraja.",
+          mood: "wisdom",
+          outcome: "Deep spiritual realization dawns as Mahaprabhu dances before the chariot, reciting verses of separation from Vrindavan!",
+          treasure: {
+            title: "Mystery of Gundicha",
+            desc: "Realization of the Vrindavan mood hidden inside Ratha Yatra."
+          }
+        }
+      ]
+    }
+  ];
+
+  // ==========================================================
+  // GAME STATE & LOGIC
+  // ==========================================================
+  let state = {
+    currentNodeId: "atharanala",
+    unlockedIndex: 0,
+    completedNodes: {}, // nodeId -> chosen option object
+    moods: { valor: 0, humility: 0, wisdom: 0 },
+    treasures: [],
+    soundEnabled: true
+  };
+
+  // Gentle synthesized temple bell using Web Audio API (no external audio files needed!)
+  function playTempleBell() {
+    if (!state.soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      const freqs = [528, 1056, 1588]; // Harmonic bell overtones
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.08 / (i + 1), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.4);
+      });
+    } catch (e) {
+      // Ignore if browser restricts audio before interaction
+    }
+  }
+
+  function toggleSound() {
+    state.soundEnabled = !state.soundEnabled;
+    document.getElementById("soundToggle").textContent = state.soundEnabled ? "🔔 Bell: ON" : "🔕 Bell: OFF";
+  }
+
+  function renderMap() {
+    const svgGroup = document.getElementById("map-nodes");
+    svgGroup.innerHTML = "";
+
+    CHAPTER_1_LOCATIONS.forEach((loc, index) => {
+      const isCompleted = Boolean(state.completedNodes[loc.id]);
+      const isUnlocked = index <= state.unlockedIndex;
+      const isCurrent = loc.id === state.currentNodeId;
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", `map-node ${!isUnlocked ? "locked" : ""}`);
+      if (isUnlocked) {
+        g.onclick = () => selectNode(loc.id);
+      }
+
+      // Pulse ring on the next active/incomplete destination
+      if (isUnlocked && !isCompleted) {
+        const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        pulse.setAttribute("cx", loc.x);
+        pulse.setAttribute("cy", loc.y);
+        pulse.setAttribute("r", "15");
+        pulse.setAttribute("fill", "none");
+        pulse.setAttribute("stroke", "#c05621");
+        pulse.setAttribute("stroke-width", "2.5");
+        pulse.setAttribute("class", "pulse");
+        g.appendChild(pulse);
+      }
+
+      // Main Node Circle
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", loc.x);
+      circle.setAttribute("cy", loc.y);
+      circle.setAttribute("r", isCurrent ? "14" : "12");
+      circle.setAttribute("class", "node-bg");
+      circle.setAttribute("fill", isCompleted ? "#3b6e4c" : isUnlocked ? "#c05621" : "#c7b299");
+      circle.setAttribute("stroke", isCurrent ? "#ffd700" : "#ffffff");
+      circle.setAttribute("stroke-width", isCurrent ? "3.5" : "2.5");
+      g.appendChild(circle);
+
+      // Number or Checkmark
+      const iconText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      iconText.setAttribute("x", loc.x);
+      iconText.setAttribute("y", loc.y + 4);
+      iconText.setAttribute("text-anchor", "middle");
+      iconText.setAttribute("font-size", "11");
+      iconText.setAttribute("font-weight", "bold");
+      iconText.setAttribute("fill", "#ffffff");
+      iconText.textContent = isCompleted ? "✓" : index + 1;
+      g.appendChild(iconText);
+
+      // Label
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", loc.x);
+      label.setAttribute("y", loc.y + 28);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("font-size", "12");
+      label.setAttribute("font-weight", isCurrent ? "bold" : "normal");
+      label.setAttribute("fill", "#2c1e16");
+      label.textContent = loc.shortLabel;
+      g.appendChild(label);
+
+      svgGroup.appendChild(g);
+
+      // Move Pilgrim Marker if this is current
+      if (isCurrent) {
+        const marker = document.getElementById("pilgrim-marker");
+        marker.setAttribute("transform", `translate(${loc.x}, ${loc.y})`);
+      }
+    });
+  }
+
+  function selectNode(nodeId) {
+    state.currentNodeId = nodeId;
+    renderMap();
+    renderStory();
+  }
+
+  function renderStory() {
+    const panel = document.getElementById("story-panel");
+    const locIndex = CHAPTER_1_LOCATIONS.findIndex(l => l.id === state.currentNodeId);
+    const loc = CHAPTER_1_LOCATIONS[locIndex];
+    const completedChoice = state.completedNodes[loc.id];
+
+    let html = `
+      <div class="panel-title">
+        <span>${loc.name}</span>
+      </div>
+      <span class="story-badge">📖 ${loc.ccRef}</span>
+      <p class="story-text">${loc.story}</p>
+      <div class="verse-box">${loc.verse}</div>
+    `;
+
+    if (!completedChoice) {
+      html += `<div class="choices-list">`;
+      loc.choices.forEach((choice, idx) => {
+        html += `
+          <button class="choice-btn" onclick="makeChoice('${loc.id}', ${idx})">
+            <span class="choice-tag">${choice.tag}</span>
+            ${choice.text}
+          </button>
+        `;
+      });
+      html += `</div>`;
+    } else {
+      const nextLoc = CHAPTER_1_LOCATIONS[locIndex + 1];
+      html += `
+        <div class="outcome-box">
+          <strong>Your Response:</strong> ${completedChoice.tag}<br/>
+          <p style="margin-top:6px;">${completedChoice.outcome}</p>
+          <div class="treasure-unlocked">
+            ✨ Treasure Unlocked: ${completedChoice.treasure.title}
+          </div>
+        </div>
+      `;
+
+      if (nextLoc) {
+        html += `<button class="next-btn" onclick="selectNode('${nextLoc.id}')">Travel onward to ${nextLoc.shortLabel} →</button>`;
+      } else if (Object.keys(state.completedNodes).length === CHAPTER_1_LOCATIONS.length) {
+        html += renderChapterComplete();
+      }
+    }
+
+    panel.innerHTML = html;
+  }
+
+  function makeChoice(nodeId, choiceIndex) {
+    const locIndex = CHAPTER_1_LOCATIONS.findIndex(l => l.id === nodeId);
+    const loc = CHAPTER_1_LOCATIONS[locIndex];
+    const choice = loc.choices[choiceIndex];
+
+    // Save progress
+    state.completedNodes[nodeId] = choice;
+    state.moods[choice.mood] += 1;
+    state.treasures.push(choice.treasure);
+
+    // Unlock next location
+    if (locIndex + 1 > state.unlockedIndex && locIndex + 1 < CHAPTER_1_LOCATIONS.length) {
+      state.unlockedIndex = locIndex + 1;
+    }
+
+    playTempleBell();
+    updateStatsAndJournal();
+    renderMap();
+    renderStory();
+  }
+
+  function updateStatsAndJournal() {
+    document.getElementById("stat-valor").textContent = state.moods.valor;
+    document.getElementById("stat-humility").textContent = state.moods.humility;
+    document.getElementById("stat-wisdom").textContent = state.moods.wisdom;
+    document.getElementById("stat-treasures").textContent = state.treasures.length;
+
+    const container = document.getElementById("treasure-container");
+    if (state.treasures.length === 0) return;
+
+    let html = `<div class="treasure-grid">`;
+    state.treasures.forEach(t => {
+      html += `
+        <div class="treasure-card">
+          <strong>✨ ${t.title}</strong>
+          <span>${t.desc}</span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+  }
+
+  function renderChapterComplete() {
+    const { valor, humility, wisdom } = state.moods;
+    let title = "Purna-Bhakta (Balanced Pilgrim of Sri Kshetra)";
+    if (valor > humility && valor > wisdom) title = "Bhakta-Rakshaka (Fearless Protector of Devotees)";
+    else if (humility > valor && humility > wisdom) title = "Trnad-Api (Embodiment of Vaishnava Humility)";
+    else if (wisdom > valor && wisdom > humility) title = "Tattva-Jnani (Seeker of Gaudiya Siddhanta)";
+
+    return `
+      <div style="margin-top:16px; padding:14px; background:#fff4d4; border:2px solid #c6922c; border-radius:10px;">
+        <h3 style="color:#8b1e1e;">🎉 Chapter 1 Complete — Jai Jagannath!</h3>
+        <p style="margin-top:6px; font-size:0.95rem;">
+          You have walked the sacred paths of Jagannath Puri and collected all 5 treasures!<br/>
+          <strong>Your Pilgrim Title:</strong> ${title}
+        </p>
+        <button class="next-btn" style="background:#3b6e4c;" onclick="restartGame()">Play Chapter 1 Again</button>
+      </div>
+    `;
+  }
+
+  function restartGame() {
+    state = {
+      currentNodeId: "atharanala",
+      unlockedIndex: 0,
+      completedNodes: {},
+      moods: { valor: 0, humility: 0, wisdom: 0 },
+      treasures: [],
+      soundEnabled: state.soundEnabled
+    };
+    document.getElementById("treasure-container").innerHTML =
+      `<p class="empty-msg">Your journal awaits sacred memories, verses, and blessings from Sri Kshetra...</p>`;
+    updateStatsAndJournal();
+    renderMap();
+    renderStory();
+  }
+
+  // Initialize Game
+  renderMap();
+  renderStory();
+</script>
+
+</body>
+</html>
